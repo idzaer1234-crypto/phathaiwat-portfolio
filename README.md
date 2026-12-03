@@ -46,3 +46,8 @@ Prepared a structured SEO planning starter pack covering keyword mapping, target
 A separate [Housebets sportsbook interface prototype](https://frabjous-chebakia-622cd8.netlify.app/) demonstrates responsive page and user-journey prototyping. It uses fictional demo data and is not a production betting platform.
 
 **Working principle:** recommendations are hypotheses until validated against the live website, technical evidence, and approved analytics data.
+
+
+## Rocket Pool Thai Beginner Pack
+
+Created an independent, AI-assisted Thai/English starter guide explaining rETH liquid staking versus node operation, operational risks, official documentation paths, and a no-transaction beginner checklist. The author has not operated a Rocket Pool node; this is community documentation, not official Rocket Pool material. [Project files](projects/rocketpool-thai-onboarding/README.md).
