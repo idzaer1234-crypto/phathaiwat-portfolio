@@ -1,0 +1,71 @@
+{
+  "captured_at_utc": "2026-12-08T05:34:30.132Z",
+  "source": "Production deployment: https://phathai-evidence-miner.vercel.app/api/market",
+  "upstream": "CoinMarketCap Pro API",
+  "request": {
+    "method": "GET",
+    "endpoint": "/v1/cryptocurrency/quotes/latest",
+    "parameters": {
+      "symbol": "BTC,ETH,BNB,SOL,XRP,ADA",
+      "convert": "USD"
+    },
+    "credential_handling": "X-CMC_PRO_API_KEY sent only from the server-side Vercel function; never included in this evidence file."
+  },
+  "http_status": 200,
+  "cmc_status": {
+    "timestamp": "2026-12-08T05:34:20.633Z",
+    "error_code": 0,
+    "error_message": null,
+    "credit_count": 1
+  },
+  "assets": [
+    {
+      "name": "Bitcoin",
+      "symbol": "BTC",
+      "price_usd": 47231.528169877696,
+      "percent_change_24h": -0.983464177111,
+      "market_cap_usd": 950294804413.3265,
+      "quote_last_updated": "2026-12-08T05:33:04.000Z"
+    },
+    {
+      "name": "Ethereum",
+      "symbol": "ETH",
+      "price_usd": 1443.6647499901787,
+      "percent_change_24h": -2.83746157186,
+      "market_cap_usd": 176538749435.4916,
+      "quote_last_updated": "2026-12-08T05:33:04.000Z"
+    },
+    {
+      "name": "BNB",
+      "symbol": "BNB",
+      "price_usd": 450.00591496707744,
+      "percent_change_24h": -3.002739297029,
+      "market_cap_usd": 59179807000.13105,
+      "quote_last_updated": "2026-12-08T05:33:04.000Z"
+    },
+    {
+      "name": "Solana",
+      "symbol": "SOL",
+      "price_usd": 59.67301166465668,
+      "percent_change_24h": -3.539234491501,
+      "market_cap_usd": 35434512769.85706,
+      "quote_last_updated": "2026-12-08T05:33:04.000Z"
+    },
+    {
+      "name": "XRP",
+      "symbol": "XRP",
+      "price_usd": 0.7904670803255692,
+      "percent_change_24h": 0.723063688501,
+      "market_cap_usd": 50207786850.32466,
+      "quote_last_updated": "2026-12-08T05:33:04.000Z"
+    },
+    {
+      "name": "Cardano",
+      "symbol": "ADA",
+      "price_usd": 0.12880136675793427,
+      "percent_change_24h": -1.827336610276,
+      "market_cap_usd": 4745685815.907053,
+      "quote_last_updated": "2026-12-08T05:33:04.000Z"
+    }
+  ]
+}

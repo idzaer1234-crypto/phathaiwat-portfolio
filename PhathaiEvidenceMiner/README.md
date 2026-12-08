@@ -16,11 +16,11 @@ A small, evidence-first crypto market dashboard built for the DoraHacks **Build 
 
 ## What the CMC API makes possible
 
-The Quotes Latest endpoint supplies the current USD price, 24-hour percentage change, and market cap used by the dashboard. These fields make it possible to present a compact, comparable market snapshot and a transparent breadth summary without collecting wallet credentials or enabling trades.
+The Quotes Latest endpoint supplies the current USD price, 24-hour percentage change, and market cap used by the dashboard. These fields make it possible to present a compact, comparable market snapshot and a transparent breadth summary without collecting wallet credentials or enabling trades. A sanitized production response for all six assets is committed at [evidence/cmc-live-response.json](evidence/cmc-live-response.json); it records the CMC status timestamp, HTTP status, credit count, and returned market fields, but contains no API key.
 
 ## API friction and limitations
 
-A valid campaign-issued CMC API key must be configured as a server environment variable. The key must not be shared or committed. Until the environment variable is configured, the API route intentionally returns HTTP 503 rather than displaying sample data. The breadth summary is descriptive only, not a prediction or investment recommendation.
+A valid CMC API key must be configured as a server environment variable. The key must not be shared or committed. Until the environment variable is configured, the API route intentionally returns HTTP 503 rather than displaying sample data. The breadth summary is descriptive only, not a prediction or investment recommendation. During production verification, the live endpoint returned HTTP 200 with CMC error_code 0 and six assets; the captured response reports the upstream credit count.
 
 ## Run locally
 
@@ -38,11 +38,11 @@ Deploy this folder as the project root on Vercel. Add `CMC_API_KEY` under Projec
 
 ## Hackathon submission checklist
 
-- [ ] Public source repository
-- [ ] Working deployed demo or short screen recording
-- [ ] Visible evidence of a real CMC API call (code and response)
-- [ ] Name the CMC endpoint used: `/v1/cryptocurrency/quotes/latest`
-- [ ] Select the AI Agents and Automation track
+- [x] Public source repository
+- [x] Working deployed demo: https://phathai-evidence-miner.vercel.app/
+- [x] Visible evidence of a real CMC API call (server-side code in `api/market.js` and sanitized live response in `evidence/cmc-live-response.json`)
+- [x] Name the CMC endpoint used: `/v1/cryptocurrency/quotes/latest`
+- [x] Select the AI Agents and Automation track
 - [ ] X post with `#BuildwithCMC`, the DoraHacks submission link, and demo video; paste the post URL into the submission form
 
 ## License
