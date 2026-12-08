@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f"><title>Phathai Evidence Miner — CMC Market Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--line:#24364d;--muted:#9db0c8;--text:#edf4ff;--accent:#65d6ad;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#17304a 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.brand{font-size:13px;letter-spacing:.13em;color:var(--accent);font-weight:700}.sub{color:var(--muted);margin-top:5px}h1{font-size:clamp(26px,5vw,42px);margin:9px 0 0}.status{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0 16px}button{border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#062016;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.note{color:var(--muted);font-size:12px;align-self:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.card,.panel{background:linear-gradient(145deg,#14243a,#0e1a2b);border:1px solid var(--line);border-radius:16px;padding:17px}.coin{color:var(--muted);font-size:13px}.price{font-size:25px;font-weight:750;margin:9px 0}.change{font-weight:700}.up{color:var(--accent)}.down{color:var(--red)}.meta{color:var(--muted);font-size:12px;margin-top:8px}
+.panel{margin-top:16px}.panel h2{font-size:17px;margin:0 0 12px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:12px;font-weight:600}
+#message{color:var(--muted);line-height:1.6}.foot{color:var(--muted);font-size:12px;margin-top:22px;line-height:1.7}a{color:var(--accent)}
+</style></head>
+<body><main>
+<header class="top"><div><div class="brand">CMC API HACKATHON · AI AGENTS & AUTOMATION</div><h1>Phathai Evidence Miner</h1><div class="sub">A transparent crypto market snapshot powered by live CoinMarketCap data.</div></div><div class="status" id="status">● Waiting for first refresh</div></header>
+<div class="toolbar"><button id="refresh">Refresh live market data</button><span class="note">Top 6 assets · USD · CoinMarketCap API</span></div>
+<section class="grid" id="cards" aria-live="polite"></section>
+<section class="panel"><h2>Market evidence</h2><div id="message">Press refresh to request live market data. The API response timestamp and source are shown here.</div><div class="tablewrap"><table><thead><tr><th>Asset</th><th>Price (USD)</th><th>24h change</th><th>Market cap</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel"><h2>Signal summary</h2><div id="signals">Signals will appear after a successful API response. This is descriptive market data, not financial advice or a trade recommendation.</div></section>
+<footer class="foot">Data source: CoinMarketCap <a href="https://coinmarketcap.com/api/documentation/v1/" target="_blank" rel="noreferrer">API documentation</a>. Values are snapshots and may be delayed or change. No wallet connection, deposits, trading, or private keys are required. API credentials are kept server-side and must never be committed to this repository.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:n<1?6:2}).format(n), money=n=>'$'+fmt(n);
+function card(c){const pct=c.quote.USD.percent_change_24h;return '<article class="card"><div class="coin">'+c.name+' · '+c.symbol+'</div><div class="price">'+money(c.quote.USD.price)+'</div><div class="change '+(pct>=0?'up':'down')+'">'+(pct>=0?'+':'')+fmt(pct)+'% <span class="coin">24h</span></div><div class="meta">Market cap '+money(c.quote.USD.market_cap)+'</div></article>'}
+async function refresh(){const b=$('#refresh');b.disabled=true;$('#status').textContent='● Fetching CMC data';$('#message').textContent='Requesting /v1/cryptocurrency/quotes/latest through the server-side API proxy…';
+try{const r=await fetch('/api/market');const data=await r.json();if(!r.ok)throw new Error(data.error||'API request failed ('+r.status+')');const coins=data.data||[];if(!coins.length)throw new Error('The API returned no market assets.');$('#cards').innerHTML=coins.slice(0,6).map(card).join('');$('#rows').innerHTML=coins.map(c=>'<tr><td>'+c.name+' ('+c.symbol+')</td><td>'+money(c.quote.USD.price)+'</td><td class="'+(c.quote.USD.percent_change_24h>=0?'up':'down')+'">'+fmt(c.quote.USD.percent_change_24h)+'%</td><td>'+money(c.quote.USD.market_cap)+'</td></tr>').join('');
+const positive=coins.filter(c=>c.quote.USD.percent_change_24h>0).length;$('#signals').textContent=positive+' of '+coins.length+' tracked assets show a positive 24-hour change. This is a simple descriptive breadth measure, not a predictive signal.';
+$('#message').textContent='Successful live API response · '+(data.status?.timestamp||new Date().toISOString())+' · Endpoint: /v1/cryptocurrency/quotes/latest · HTTP '+r.status;$('#status').textContent='● Live data received';
+}catch(e){$('#status').textContent='● Data unavailable';$('#message').textContent=e.message+' — Add CMC_API_KEY as a server environment variable, then redeploy. No sample prices are substituted.'}
+finally{b.disabled=false}}
+$('#refresh').addEventListener('click',refresh);
+</script></body></html>
