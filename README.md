@@ -13,6 +13,7 @@ Independent builder developing practical Web3 and web product prototypes. Public
 
 ## Selected projects
 
+- **Phathai Evidence Miner** — CMC API-powered crypto market dashboard prototype for the Build with CMC hackathon. Source: [project folder](https://github.com/idzaer1234-crypto/phathaiwat-portfolio/tree/main/PhathaiEvidenceMiner). Live deployment and successful API evidence are pending.
 - **CookieProof** — Cookie Chain proof-of-existence cApp exploring wallet connection, network switching, on-chain Memo proofs, and transaction confirmation. [Repository](https://github.com/idzaer1234-crypto/cookieproof) · [Live prototype](https://cookieproof-nine.vercel.app/)
 - **Meteora DBC Agent MVP v5** — Non-custodial Solana Devnet MVP exploring Phantom wallet connection, DBC configuration, curve validation, and transaction flows. **Devnet only; not a Mainnet product.** [Repository](https://github.com/idzaer1234-crypto/meteora-dbc-agent-mvp-v5)
 - **Verifiable Reputation Score** — Framework concept for privacy-preserving, multi-dimensional reputation using verifiable credentials and zero-knowledge proof ideas. [Repository](https://github.com/idzaer1234-crypto/Verifiable-Reputation-Score)
