@@ -2,7 +2,7 @@
 
 A small, evidence-first crypto market dashboard built for the DoraHacks **Build with CMC: API Hackathon — Round 2**.
 
-**Track:** AI Agents and Automation  
+**Track:** Data and Visualisation
 **CMC endpoint:** `GET /v1/cryptocurrency/quotes/latest`  
 **Assets:** BTC, ETH, BNB, SOL, XRP, ADA (USD)
 
@@ -42,7 +42,7 @@ Deploy this folder as the project root on Vercel. Add `CMC_API_KEY` under Projec
 - [x] Working deployed demo: https://phathai-evidence-miner.vercel.app/
 - [x] Visible evidence of a real CMC API call (server-side code in `api/market.js` and sanitized live response in `evidence/cmc-live-response.json`)
 - [x] Name the CMC endpoint used: `/v1/cryptocurrency/quotes/latest`
-- [x] Select the AI Agents and Automation track
+- [x] Select the Data and Visualisation track
 - [ ] X post with `#BuildwithCMC`, the DoraHacks submission link, and demo video; paste the post URL into the submission form
 
 ## License
