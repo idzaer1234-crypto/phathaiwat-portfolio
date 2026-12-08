@@ -18,6 +18,8 @@ Independent builder developing practical Web3 and web product prototypes. Public
 - **Verifiable Reputation Score** — Framework concept for privacy-preserving, multi-dimensional reputation using verifiable credentials and zero-knowledge proof ideas. [Repository](https://github.com/idzaer1234-crypto/Verifiable-Reputation-Score)
 - **GibFlow Bounty Planner** — Workflow tool concept converting GitHub issue details into a structured bounty plan and dry-run task payload; it does not sign or broadcast live transactions. [Repository](https://github.com/idzaer1234-crypto/gibflow-bountyops)
 - **Housebets Sportsbook Prototype** — Front-end design prototype, not a production betting platform. [Repository](https://github.com/idzaer1234-crypto/housebets-sportsbook-design) · [Live prototype](https://frabjous-chebakia-622cd8.netlify.app/)
+- **Shard Shift** — Mobile-first browser grid puzzle with touch and keyboard controls. The README reports 10 passing engine tests and a public GitHub Pages build. In-game shards and scores are fictional, not crypto or redeemable rewards; Ootle Lobby submission is not confirmed. [Repository](https://github.com/idzaer1234-crypto/shard-shift) · [Play game](https://idzaer1234-crypto.github.io/shard-shift/)
+- **Rubik’s Cube Solver** — Dependency-free Node.js 22 two-phase solver with deterministic output. The repository reports 10 practice cubes solved and a local practice score of 649,939 / 1,000,000; this is not a prediction of hidden final-set performance. [Repository](https://github.com/idzaer1234-crypto/rubiks-cube-solver-01-run-20261206-entry)
 
 ## Focus areas
 Web3 application prototyping · Wallet-connected interfaces · Front-end implementation · Blockchain testnet workflows · Developer tooling
