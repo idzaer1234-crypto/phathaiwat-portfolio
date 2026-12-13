@@ -22,7 +22,7 @@ The Quotes Latest endpoint supplies the current USD price, 24-hour percentage ch
 
 The optional **Live source research** panel fetches one public page at a time through the Live Web Data API and displays its cleaned Markdown/text as supporting evidence. This supplements CMC market quotes; it does not replace CoinMarketCap as the market-data source.
 
-- Configure `LIVEWEBDATA_API_KEY` as a server-side environment variable. Never put it in browser code or commit a real key.
+- Configure `LIVEWEBDATA_API_KEY` and a separate random `LIVEWEBDATA_ACCESS_TOKEN` as server-side environment variables. The UI asks for the access token; it is not the upstream API key. Never put either secret in source code or commit them.
 - The server route is `POST /api/research` with JSON `{"url":"https://example.com","idempotencyKey":"research-unique-id"}`.
 - The route sends exactly one URL per request, uses plain fetch only (`renderFallback: false`) to conserve credits, and does not request HTML.
 - Local, private, and IP-literal hosts are rejected. Only public HTTP and HTTPS pages are accepted.
@@ -30,7 +30,7 @@ The optional **Live source research** panel fetches one public page at a time th
 - JavaScript-only pages may return little or no text because browser rendering is deliberately disabled by default. The UI shows provider errors rather than inventing page content.
 - Successful page content is shown as text, not inserted as HTML, to avoid executing untrusted source markup.
 
-For local development, add `LIVEWEBDATA_API_KEY` to `.env.local`. In Vercel, add it under Project Settings → Environment Variables for the environments where source research should be enabled. The existing market dashboard still works independently when this optional key is absent.
+For local development, add `LIVEWEBDATA_API_KEY` to `.env.local`. In Vercel, add both variables under Project Settings → Environment Variables for the environments where source research should be enabled. Use a long random value for `LIVEWEBDATA_ACCESS_TOKEN`, then enter that separate value in the panel's password field. The existing market dashboard still works independently when this optional key is absent.
 
 ## API friction and limitations
 
