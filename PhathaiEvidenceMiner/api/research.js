@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 
 const LIVEWEBDATA_URL = "https://livewebdata.com/api/v1/contents";
 const MAX_URL_LENGTH = 8192;
-const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9_:.\\-]{8,128}$/;
+const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9_.:-]{8,128}$/;
 
 function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -29,7 +29,8 @@ function validatePageUrl(value) {
     return { error: "url must be a valid HTTP(S) URL." };
   }
 
-  const hostname = parsed.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
+  const hostname = parsed.hostname.toLowerCase();
+  const ipCandidate = hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
   if (!["http:", "https:"].includes(parsed.protocol)) {
     return { error: "Only http:// and https:// URLs are supported." };
   }
@@ -42,7 +43,7 @@ function validatePageUrl(value) {
     hostname.endsWith(".localhost") ||
     hostname.endsWith(".local") ||
     hostname.endsWith(".internal") ||
-    isIP(hostname) !== 0
+    isIP(ipCandidate) !== 0
   ) {
     return { error: "Local, private, and IP-literal hosts are not allowed." };
   }
