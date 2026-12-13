@@ -10,12 +10,27 @@ main{max-width:1120px;margin:auto;padding:28px 18px 60px}.top{display:flex;justi
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0 16px}button{border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#062016;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.note{color:var(--muted);font-size:12px;align-self:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.card,.panel{background:linear-gradient(145deg,#14243a,#0e1a2b);border:1px solid var(--line);border-radius:16px;padding:17px}.coin{color:var(--muted);font-size:13px}.price{font-size:25px;font-weight:750;margin:9px 0}.change{font-weight:700}.up{color:var(--accent)}.down{color:var(--red)}.meta{color:var(--muted);font-size:12px;margin-top:8px}
 .panel{margin-top:16px}.panel h2{font-size:17px;margin:0 0 12px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:12px;font-weight:600}
-#message{color:var(--muted);line-height:1.6}.foot{color:var(--muted);font-size:12px;margin-top:22px;line-height:1.7}a{color:var(--accent)}
+#message{color:var(--muted);line-height:1.6}.foot{color:var(--muted);font-size:12px;margin-top:22px;line-height:1.7}a{color:var(--accent)}.research-form{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.research-form input{flex:1;min-width:220px;background:#08111f;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text)}.research-help{color:var(--muted);font-size:12px;line-height:1.6}#researchStatus{color:var(--muted);margin:10px 0;line-height:1.6}#researchContent{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#08111f;border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--text);font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}#researchResult h3{margin:12px 0 6px}#researchMeta{color:var(--muted);font-size:12px;margin:8px 0 12px}
 </style></head>
 <body><main>
 <header class="top"><div><div class="brand">CMC API HACKATHON · DATA & VISUALISATION</div><h1>Phathai Evidence Miner</h1><div class="sub">A transparent crypto market snapshot powered by live CoinMarketCap data.</div></div><div class="status" id="status">● Waiting for first refresh</div></header>
 <div class="toolbar"><button id="refresh">Refresh live market data</button><span class="note">Top 6 assets · USD · CoinMarketCap API</span></div>
 <section class="grid" id="cards" aria-live="polite"></section>
+<section class="panel">
+<h2>Live source research</h2>
+<p class="research-help">Fetch one public web page and keep its cleaned text as supporting evidence. This uses plain fetch only to conserve credits; JavaScript-only pages may return little or no content. One URL is sent per request.</p>
+<div class="research-form">
+<input id="researchUrl" type="url" placeholder="https://project-site.example/docs" autocomplete="url" aria-label="Public source URL">
+<button id="researchFetch" type="button">Fetch page evidence</button>
+</div>
+<div id="researchStatus" role="status" aria-live="polite">Enter a public page URL, such as a project's official documentation or announcement.</div>
+<div id="researchResult" hidden>
+<h3 id="researchTitle"></h3>
+<a id="researchSource" target="_blank" rel="noreferrer"></a>
+<div id="researchMeta"></div>
+<pre id="researchContent"></pre>
+</div>
+</section>
 <section class="panel"><h2>Market evidence</h2><div id="message">Press refresh to request live market data. The API response timestamp and source are shown here.</div><div class="tablewrap"><table><thead><tr><th>Asset</th><th>Price (USD)</th><th>24h change</th><th>Market cap</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Signal summary</h2><div id="signals">Signals will appear after a successful API response. This is descriptive market data, not financial advice or a trade recommendation.</div></section>
 <footer class="foot">Data source: CoinMarketCap <a href="https://coinmarketcap.com/api/documentation/v1/" target="_blank" rel="noreferrer">API documentation</a>. Values are snapshots and may be delayed or change. No wallet connection, deposits, trading, or private keys are required. API credentials are kept server-side and must never be committed to this repository.</footer>
@@ -29,5 +44,55 @@ const positive=coins.filter(c=>c.quote.USD.percent_change_24h>0).length;$('#sign
 $('#message').textContent='Successful live API response · '+(data.status?.timestamp||new Date().toISOString())+' · Endpoint: /v1/cryptocurrency/quotes/latest · HTTP '+r.status;$('#status').textContent='● Live data received';
 }catch(e){$('#status').textContent='● Data unavailable';$('#message').textContent=e.message+' — Add CMC_API_KEY as a server environment variable, then redeploy. No sample prices are substituted.'}
 finally{b.disabled=false}}
+let pendingResearch = null;
+function makeResearchKey(){
+  const id = globalThis.crypto?.randomUUID?.() || (Date.now() + '-' + Math.random().toString(36).slice(2));
+  return 'research-' + id;
+}
+async function fetchResearch(){
+  const url = $('#researchUrl').value.trim();
+  const button = $('#researchFetch');
+  if(!url){$('#researchStatus').textContent='Enter a public HTTP or HTTPS URL first.';return;}
+  const request = pendingResearch && pendingResearch.url === url
+    ? pendingResearch
+    : {url,idempotencyKey:makeResearchKey()};
+  pendingResearch = request;
+  button.disabled = true;
+  button.textContent = 'Fetching...';
+  $('#researchStatus').textContent = 'Fetching one public page through Live Web Data...';
+  try{
+    const response = await fetch('/api/research',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url,idempotencyKey:request.idempotencyKey})
+    });
+    const data = await response.json().catch(()=>({}));
+    if(response.status === 202 || data.pending){
+      pendingResearch = {url,idempotencyKey:data.idempotencyKey || request.idempotencyKey};
+      const wait = Number(data.retryAfterSeconds || 5);
+      $('#researchStatus').textContent = 'Still fetching. Wait at least ' + wait + ' seconds, then press "Check result". The same idempotency key is reused to prevent a duplicate charge.';
+      button.textContent = 'Check result';
+      return;
+    }
+    if(!response.ok) throw new Error(data.error || 'Source fetch failed (' + response.status + ').');
+    pendingResearch = null;
+    $('#researchTitle').textContent = data.title || 'Untitled source';
+    const source = $('#researchSource');
+    source.href = data.url;
+    source.textContent = data.url;
+    $('#researchMeta').textContent = 'Fetched: ' + (data.fetchedAt || 'time unavailable') + ' · Source: ' + (data.source || 'unknown') + ' · Credits: ' + (data.credits ?? 'unknown') + (data.textTruncated ? ' · Text truncated' : '');
+    $('#researchContent').textContent = data.content || '(No readable text returned.)';
+    $('#researchResult').hidden = false;
+    $('#researchStatus').textContent = 'Source fetched successfully. Verify important claims against the original page.';
+    button.textContent = 'Fetch another page';
+  }catch(error){
+    $('#researchStatus').textContent = error.message + ' If the request timed out, retry the same URL so its idempotency key is reused.';
+    button.textContent = pendingResearch ? 'Retry same request' : 'Fetch page evidence';
+  }finally{
+    button.disabled = false;
+  }
+}
+$('#researchFetch').addEventListener('click',fetchResearch);
+$('#researchUrl').addEventListener('keydown',event=>{if(event.key==='Enter')fetchResearch();});
 $('#refresh').addEventListener('click',refresh);
 </script></body></html>
