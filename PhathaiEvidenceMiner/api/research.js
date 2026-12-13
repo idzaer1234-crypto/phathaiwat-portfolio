@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 
 const LIVEWEBDATA_URL = "https://livewebdata.com/api/v1/contents";
@@ -15,6 +15,13 @@ function readBody(req) {
     }
   }
   return {};
+}
+
+function matchesAccessToken(received, expected) {
+  if (typeof received !== "string" || typeof expected !== "string") return false;
+  const left = Buffer.from(received);
+  const right = Buffer.from(expected);
+  return left.length === right.length && timingSafeEqual(left, right);
 }
 
 function validatePageUrl(value) {
@@ -39,6 +46,7 @@ function validatePageUrl(value) {
   }
   if (
     !hostname ||
+    !hostname.includes(".") ||
     hostname === "localhost" ||
     hostname.endsWith(".localhost") ||
     hostname.endsWith(".local") ||
@@ -58,6 +66,16 @@ export default async function handler(req, res) {
   }
 
   res.setHeader("Cache-Control", "no-store");
+
+  const accessToken = process.env.LIVEWEBDATA_ACCESS_TOKEN;
+  if (!accessToken) {
+    return res.status(503).json({ error: "LIVEWEBDATA_ACCESS_TOKEN is not configured on the server." });
+  }
+  const authorization = req.headers?.authorization || req.headers?.Authorization || "";
+  const suppliedToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!matchesAccessToken(suppliedToken, accessToken)) {
+    return res.status(401).json({ error: "Research access token is missing or invalid." });
+  }
 
   const apiKey = process.env.LIVEWEBDATA_API_KEY;
   if (!apiKey) {
@@ -94,7 +112,8 @@ export default async function handler(req, res) {
     const payload = await upstream.json().catch(() => ({}));
 
     if (upstream.status === 202) {
-      const retryAfterSeconds = Math.max(1, Number(upstream.headers.get("Retry-After") || 5));
+      const retryAfterValue = Number(upstream.headers.get("Retry-After") || 5);
+      const retryAfterSeconds = Number.isFinite(retryAfterValue) ? Math.max(1, retryAfterValue) : 5;
       res.setHeader("Retry-After", String(retryAfterSeconds));
       return res.status(202).json({
         pending: true,
