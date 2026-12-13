@@ -20,6 +20,7 @@ main{max-width:1120px;margin:auto;padding:28px 18px 60px}.top{display:flex;justi
 <h2>Live source research</h2>
 <p class="research-help">Fetch one public web page and keep its cleaned text as supporting evidence. This uses plain fetch only to conserve credits; JavaScript-only pages may return little or no content. One URL is sent per request.</p>
 <div class="research-form">
+<input id="researchAccessToken" type="password" placeholder="Private research access token" autocomplete="off" aria-label="Research access token">
 <input id="researchUrl" type="url" placeholder="https://project-site.example/docs" autocomplete="url" aria-label="Public source URL">
 <button id="researchFetch" type="button">Fetch page evidence</button>
 </div>
@@ -51,7 +52,9 @@ function makeResearchKey(){
 }
 async function fetchResearch(){
   const url = $('#researchUrl').value.trim();
+  const accessToken = $('#researchAccessToken').value.trim();
   const button = $('#researchFetch');
+  if(!accessToken){$('#researchStatus').textContent='Enter the private research access token to use this endpoint.';return;}
   if(!url){$('#researchStatus').textContent='Enter a public HTTP or HTTPS URL first.';return;}
   const request = pendingResearch && pendingResearch.url === url
     ? pendingResearch
@@ -63,7 +66,7 @@ async function fetchResearch(){
   try{
     const response = await fetch('/api/research',{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json','Authorization':'Bearer ' + accessToken},
       body:JSON.stringify({url,idempotencyKey:request.idempotencyKey})
     });
     const data = await response.json().catch(()=>({}));
