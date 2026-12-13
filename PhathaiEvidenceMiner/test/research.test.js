@@ -31,28 +31,74 @@ test("rejects methods other than POST", async () => {
 
 test("requires a server-side Live Web Data key", async () => {
   const previousKey = process.env.LIVEWEBDATA_API_KEY;
+  const previousAccessToken = process.env.LIVEWEBDATA_ACCESS_TOKEN;
+  process.env.LIVEWEBDATA_ACCESS_TOKEN = "unit-test-access";
   delete process.env.LIVEWEBDATA_API_KEY;
   try {
     const res = mockResponse();
-    await handler({ method: "POST", body: { url: "https://example.com" } }, res);
+    await handler({ method: "POST", headers: { authorization: "Bearer unit-test-access" }, body: { url: "https://example.com" } }, res);
     assert.equal(res.statusCode, 503);
     assert.match(res.body.error, /LIVEWEBDATA_API_KEY/);
   } finally {
     if (previousKey === undefined) delete process.env.LIVEWEBDATA_API_KEY;
     else process.env.LIVEWEBDATA_API_KEY = previousKey;
+    if (previousAccessToken === undefined) delete process.env.LIVEWEBDATA_ACCESS_TOKEN;
+    else process.env.LIVEWEBDATA_ACCESS_TOKEN = previousAccessToken;
+  }
+});
+
+test("requires a configured research access token", async () => {
+  const previousKey = process.env.LIVEWEBDATA_API_KEY;
+  const previousAccessToken = process.env.LIVEWEBDATA_ACCESS_TOKEN;
+  process.env.LIVEWEBDATA_API_KEY = "unit-test-secret";
+  delete process.env.LIVEWEBDATA_ACCESS_TOKEN;
+  try {
+    const res = mockResponse();
+    await handler({ method: "POST", headers: { authorization: "Bearer unit-test-access" }, body: { url: "https://example.com" } }, res);
+    assert.equal(res.statusCode, 503);
+    assert.match(res.body.error, /LIVEWEBDATA_ACCESS_TOKEN/);
+  } finally {
+    if (previousKey === undefined) delete process.env.LIVEWEBDATA_API_KEY;
+    else process.env.LIVEWEBDATA_API_KEY = previousKey;
+    if (previousAccessToken === undefined) delete process.env.LIVEWEBDATA_ACCESS_TOKEN;
+    else process.env.LIVEWEBDATA_ACCESS_TOKEN = previousAccessToken;
+  }
+});
+
+test("rejects an incorrect access token before calling upstream", async () => {
+  const previousKey = process.env.LIVEWEBDATA_API_KEY;
+  const previousAccessToken = process.env.LIVEWEBDATA_ACCESS_TOKEN;
+  const previousFetch = globalThis.fetch;
+  process.env.LIVEWEBDATA_API_KEY = "unit-test-secret";
+  process.env.LIVEWEBDATA_ACCESS_TOKEN = "unit-test-access";
+  let fetchCalled = false;
+  globalThis.fetch = async () => { fetchCalled = true; throw new Error("must not fetch"); };
+  try {
+    const res = mockResponse();
+    await handler({ method: "POST", headers: { authorization: "Bearer wrong-token" }, body: { url: "https://example.com" } }, res);
+    assert.equal(res.statusCode, 401);
+    assert.equal(fetchCalled, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousKey === undefined) delete process.env.LIVEWEBDATA_API_KEY;
+    else process.env.LIVEWEBDATA_API_KEY = previousKey;
+    if (previousAccessToken === undefined) delete process.env.LIVEWEBDATA_ACCESS_TOKEN;
+    else process.env.LIVEWEBDATA_ACCESS_TOKEN = previousAccessToken;
   }
 });
 
 test("rejects invalid, local, and IP-literal targets before calling upstream", async () => {
   const previousKey = process.env.LIVEWEBDATA_API_KEY;
+  const previousAccessToken = process.env.LIVEWEBDATA_ACCESS_TOKEN;
   const previousFetch = globalThis.fetch;
   process.env.LIVEWEBDATA_API_KEY = "unit-test-secret";
+  process.env.LIVEWEBDATA_ACCESS_TOKEN = "unit-test-access";
   let fetchCalled = false;
   globalThis.fetch = async () => { fetchCalled = true; throw new Error("must not fetch"); };
   try {
     for (const url of ["file:///etc/passwd", "http://localhost/admin", "http://127.0.0.1/", "https://user:pass@example.com"]) {
       const res = mockResponse();
-      await handler({ method: "POST", body: { url } }, res);
+      await handler({ method: "POST", headers: { authorization: "Bearer unit-test-access" }, body: { url } }, res);
       assert.equal(res.statusCode, 400, url);
     }
     assert.equal(fetchCalled, false);
@@ -60,13 +106,17 @@ test("rejects invalid, local, and IP-literal targets before calling upstream", a
     globalThis.fetch = previousFetch;
     if (previousKey === undefined) delete process.env.LIVEWEBDATA_API_KEY;
     else process.env.LIVEWEBDATA_API_KEY = previousKey;
+    if (previousAccessToken === undefined) delete process.env.LIVEWEBDATA_ACCESS_TOKEN;
+    else process.env.LIVEWEBDATA_ACCESS_TOKEN = previousAccessToken;
   }
 });
 
 test("fetches one URL with plain-fetch mode and returns sanitized page content", async () => {
   const previousKey = process.env.LIVEWEBDATA_API_KEY;
+  const previousAccessToken = process.env.LIVEWEBDATA_ACCESS_TOKEN;
   const previousFetch = globalThis.fetch;
   process.env.LIVEWEBDATA_API_KEY = "unit-test-secret";
+  process.env.LIVEWEBDATA_ACCESS_TOKEN = "unit-test-access";
   let requestedUrl;
   let requestedOptions;
   globalThis.fetch = async (url, options) => {
@@ -83,7 +133,7 @@ test("fetches one URL with plain-fetch mode and returns sanitized page content",
 
   try {
     const res = mockResponse();
-    await handler({ method: "POST", body: { url: "https://example.com", idempotencyKey: "research-test-123" } }, res);
+    await handler({ method: "POST", headers: { authorization: "Bearer unit-test-access" }, body: { url: "https://example.com", idempotencyKey: "research-test-123" } }, res);
     assert.equal(res.statusCode, 200);
     assert.equal(requestedUrl, "https://livewebdata.com/api/v1/contents");
     assert.equal(requestedOptions.method, "POST");
@@ -102,17 +152,21 @@ test("fetches one URL with plain-fetch mode and returns sanitized page content",
     globalThis.fetch = previousFetch;
     if (previousKey === undefined) delete process.env.LIVEWEBDATA_API_KEY;
     else process.env.LIVEWEBDATA_API_KEY = previousKey;
+    if (previousAccessToken === undefined) delete process.env.LIVEWEBDATA_ACCESS_TOKEN;
+    else process.env.LIVEWEBDATA_ACCESS_TOKEN = previousAccessToken;
   }
 });
 
 test("returns a retryable 202 with the same idempotency key", async () => {
   const previousKey = process.env.LIVEWEBDATA_API_KEY;
+  const previousAccessToken = process.env.LIVEWEBDATA_ACCESS_TOKEN;
   const previousFetch = globalThis.fetch;
   process.env.LIVEWEBDATA_API_KEY = "unit-test-secret";
+  process.env.LIVEWEBDATA_ACCESS_TOKEN = "unit-test-access";
   globalThis.fetch = async () => mockUpstream({ status: 202, body: {}, headers: { "Retry-After": "7" } });
   try {
     const res = mockResponse();
-    await handler({ method: "POST", body: { url: "https://example.com", idempotencyKey: "research-pending-123" } }, res);
+    await handler({ method: "POST", headers: { authorization: "Bearer unit-test-access" }, body: { url: "https://example.com", idempotencyKey: "research-pending-123" } }, res);
     assert.equal(res.statusCode, 202);
     assert.equal(res.body.idempotencyKey, "research-pending-123");
     assert.equal(res.body.retryAfterSeconds, 7);
@@ -121,17 +175,21 @@ test("returns a retryable 202 with the same idempotency key", async () => {
     globalThis.fetch = previousFetch;
     if (previousKey === undefined) delete process.env.LIVEWEBDATA_API_KEY;
     else process.env.LIVEWEBDATA_API_KEY = previousKey;
+    if (previousAccessToken === undefined) delete process.env.LIVEWEBDATA_ACCESS_TOKEN;
+    else process.env.LIVEWEBDATA_ACCESS_TOKEN = previousAccessToken;
   }
 });
 
 test("reports provider per-URL failures without pretending content was fetched", async () => {
   const previousKey = process.env.LIVEWEBDATA_API_KEY;
+  const previousAccessToken = process.env.LIVEWEBDATA_ACCESS_TOKEN;
   const previousFetch = globalThis.fetch;
   process.env.LIVEWEBDATA_API_KEY = "unit-test-secret";
+  process.env.LIVEWEBDATA_ACCESS_TOKEN = "unit-test-access";
   globalThis.fetch = async () => mockUpstream({ body: { statuses: [{ status: "error", credits: 0, error: { tag: "SOURCE_BLOCKED" } }] } });
   try {
     const res = mockResponse();
-    await handler({ method: "POST", body: { url: "https://example.com" } }, res);
+    await handler({ method: "POST", headers: { authorization: "Bearer unit-test-access" }, body: { url: "https://example.com" } }, res);
     assert.equal(res.statusCode, 502);
     assert.equal(res.body.error, "SOURCE_BLOCKED");
     assert.equal(res.body.credits, 0);
@@ -139,5 +197,7 @@ test("reports provider per-URL failures without pretending content was fetched",
     globalThis.fetch = previousFetch;
     if (previousKey === undefined) delete process.env.LIVEWEBDATA_API_KEY;
     else process.env.LIVEWEBDATA_API_KEY = previousKey;
+    if (previousAccessToken === undefined) delete process.env.LIVEWEBDATA_ACCESS_TOKEN;
+    else process.env.LIVEWEBDATA_ACCESS_TOKEN = previousAccessToken;
   }
 });
