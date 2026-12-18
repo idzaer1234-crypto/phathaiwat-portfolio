@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Building Solana Signal Scout | CoinGecko × Solana</title>
+  <meta name="description" content="A build story about combining CoinGecko market data with read-only Solana Mainnet verification in a transparent research dashboard.">
+  <meta property="og:title" content="Building Solana Signal Scout">
+  <meta property="og:description" content="How I built a read-only research dashboard using CoinGecko market data and Solana Mainnet RPC.">
+  <link rel="canonical" href="https://idzaer1234-crypto.github.io/phathaiwat-portfolio/long-tail-build-story.html">
+  <link rel="stylesheet" href="https://solana-signal-scout.vercel.app/style.css">
+  <style>
+    .story{max-width:850px;margin:0 auto;padding:42px 0 70px}
+    .story .kicker{color:var(--cyan);font-size:11px;letter-spacing:.18em;font-weight:800}
+    .story h1{font-size:clamp(34px,6vw,58px);line-height:1.06;letter-spacing:-.04em;margin:14px 0}
+    .story h1 em{color:var(--lime);font-style:normal}
+    .story .dek{font-size:19px;color:var(--muted);max-width:720px}
+    .story .byline{font-size:12px;color:var(--muted);margin:22px 0 32px}
+    .story h2{font-size:25px;margin:42px 0 12px;letter-spacing:-.02em}
+    .story h3{font-size:17px;margin:25px 0 8px}
+    .story p,.story li{font-size:15px;line-height:1.8;color:#d5e0e7}
+    .story li{margin:7px 0}
+    .story a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+    .story .panel{background:linear-gradient(145deg,#16212a,#10171f);border:1px solid var(--line);border-radius:12px;padding:20px;margin:20px 0}
+    .story .panel p:last-child{margin-bottom:0}
+    .story code{background:#0f171e;border:1px solid var(--line);padding:2px 5px;border-radius:4px;color:var(--lime);font-size:.9em}
+    .story pre{overflow:auto;background:#0f171e;border:1px solid var(--line);padding:16px;border-radius:8px;color:var(--cyan);font-size:12px;line-height:1.6}
+    .story table{width:100%;border-collapse:collapse;margin:18px 0}
+    .story th,.story td{text-align:left;border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top}
+    .story th{color:var(--cyan);font-size:10px;letter-spacing:.1em}
+    .story td{font-size:13px;color:#d5e0e7}
+    .story .links{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+    .story .links a{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:10px 13px;text-decoration:none}
+    .story .links a.primary{background:var(--lime);color:#10170b;border-color:var(--lime);font-weight:800}
+    .story .small{font-size:12px;color:var(--muted)}
+    @media(max-width:700px){.story{padding-top:30px}.story table{display:block;overflow-x:auto}}
+  </style>
+</head>
+<body>
+<header>
+  <a href="/phathaiwat-portfolio/" style="color:inherit;text-decoration:none"><div class="brand">◎ SIGNAL SCOUT <span>ON SOLANA</span></div></a>
+  <div class="sub">A builder story · CoinGecko API × Solana Mainnet</div>
+</header>
+<main>
+<article class="story">
+  <p class="kicker">LONG TAIL BUILD STORY · OPEN WEB</p>
+  <h1>Building Solana Signal Scout: <em>Find the signal. Verify the source.</em></h1>
+  <p class="dek">How I combined CoinGecko market data and read-only Solana Mainnet checks into a small research dashboard—and what I learned about keeping market signals transparent and on-chain facts verifiable.</p>
+  <p class="byline">By Phathaiwat Suthat · Published 19 December 2026 · Built during the Long Tail build window, 1–15 December 2026</p>
+
+  <div class="links">
+    <a class="primary" href="https://solana-signal-scout.vercel.app/">Open the live demo</a>
+    <a href="https://github.com/idzaer1234-crypto/solana-signal-scout">View source on GitHub</a>
+  </div>
+
+  <h2>Why I built it</h2>
+  <p>Market dashboards often put prices, volume and market capitalization in one place, while token supply and network context live somewhere else. I wanted to explore a simple workflow that lets a person look at a market snapshot and then check selected Solana facts directly against the chain—without connecting a wallet or taking an action with funds.</p>
+  <p>That led to Solana Signal Scout: a read-only research terminal that combines CoinGecko market data with Solana Mainnet JSON-RPC. It is deliberately a compact prototype, not a trading terminal or an investment adviser.</p>
+
+  <h2>What the product does today</h2>
+  <table>
+    <thead><tr><th>PART</th><th>IMPLEMENTATION</th></tr></thead>
+    <tbody>
+      <tr><td>Market snapshot</td><td>Requests the top 30 crypto assets by market capitalization from CoinGecko, with USD price, market cap, 24-hour volume and 24-hour price change.</td></tr>
+      <tr><td>Scout Score</td><td>Calculates an experimental 0–100 heuristic using 24-hour price change, volume-to-market-cap ratio and market-cap rank.</td></tr>
+      <tr><td>Network context</td><td>Reads SOL total and circulating supply, epoch, absolute slot and block height from Solana Mainnet RPC.</td></tr>
+      <tr><td>Mint check</td><td>Accepts a Solana SPL mint address and requests its token supply directly from Solana Mainnet RPC.</td></tr>
+      <tr><td>Safety boundary</td><td>No wallet connection, transaction signing, deposits or trading. The app only reads data.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How CoinGecko fits into the architecture</h2>
+  <p>The market endpoint calls CoinGecko's <code>/coins/markets</code> API with USD as the quote currency, market-cap-descending order and a page size of 30. The response includes the fields needed for a compact market view: current price, market cap, total volume, 24-hour change and market-cap rank.</p>
+  <p>I calculate volume divided by market cap as a simple activity context. The Scout Score then combines that ratio with 24-hour price change and a small market-cap-rank adjustment. The inputs and formula are visible in the source code; the score is an experiment to help sort a screen, not a forecast.</p>
+  <div class="panel">
+    <p><strong>Important distinction:</strong> CoinGecko supplies the market snapshot. Solana RPC supplies the on-chain supply and network values. The dashboard labels those sources separately rather than presenting them as one data feed.</p>
+  </div>
+  <p>CoinGecko API attribution is shown in the product interface. The API key is read on the server and sent to CoinGecko in the <code>x-cg-pro-api-key</code> header; it is not embedded in browser JavaScript.</p>
+
+  <h2>How Solana verification works</h2>
+  <p>The server-side routes call standard Solana JSON-RPC methods:</p>
+  <ul>
+    <li><code>getSupply</code> to read total, circulating and non-circulating SOL supply.</li>
+    <li><code>getEpochInfo</code> to read the current epoch and absolute slot, including block-height context.</li>
+    <li><code>getTokenSupply</code> to query the supply for a mint address supplied by the user.</li>
+  </ul>
+  <p>This is intentionally read-only. The application does not request a wallet connection, ask the user to sign a message, or construct a transaction.</p>
+
+  <h2>Implementation choices and a problem I had to solve</h2>
+  <p>The front end is plain HTML, CSS and JavaScript. A small Node.js development server supports local testing, while the deployed version uses Vercel serverless functions under <code>/api</code>. This kept the project lightweight and made the API boundary explicit.</p>
+  <p>One important implementation decision was moving the CoinGecko request behind a server-side route. A browser-only integration would expose the API key to anyone inspecting the page. The deployed function instead reads <code>COINGECKO_API_KEY</code> from the environment. The repository contains only a placeholder in <code>.env.example</code>, and local environment files are excluded from Git.</p>
+  <p>I also had to make the Vercel entry points and route mapping explicit so the static front end and API functions would deploy together. The repository history records the deployment and routing fixes, followed by a commit documenting the live CoinGecko and Solana integration.</p>
+
+  <h2>What I verified</h2>
+  <p>During a public deployment check on 18 December 2026, the health route reported that the CoinGecko key was configured and that the app was using the Solana Mainnet RPC endpoint. The market route returned 30 CoinGecko records, and the network route returned supply, epoch, slot and block-height fields from Solana RPC.</p>
+  <p>The project exposes these routes for inspection:</p>
+  <ul>
+    <li><a href="https://solana-signal-scout.vercel.app/api/health">/api/health</a> — deployment and configuration status (does not reveal the API key).</li>
+    <li><a href="/api/markets">/api/markets</a> — market snapshot and calculated Scout Scores.</li>
+    <li><a href="/api/solana/network">/api/solana/network</a> — current Solana network and supply context.</li>
+    <li><a href="/api/solana/token?mint=So11111111111111111111111111111111111111112">/api/solana/token</a> — example mint-supply query.</li>
+  </ul>
+
+  <h2>What is deliberately not solved yet</h2>
+  <p>The current market view is limited to the top 30 assets by market capitalization. It is not yet a comprehensive long-tail token discovery engine. The Scout Score is a transparent heuristic, not a validated signal or a prediction. The prototype does not include historical backtesting, portfolio tracking, alerts, wallet analytics, trading, or an AI agent. Market data availability depends on the CoinGecko plan and rate limits; on-chain checks depend on RPC availability.</p>
+  <p>Those boundaries matter. I would rather describe a small working product accurately than imply that features exist when they do not.</p>
+
+  <h2>What I would build next</h2>
+  <ul>
+    <li>Add token discovery beyond the top-30 market-cap list, with clear mapping between CoinGecko assets and Solana mint addresses.</li>
+    <li>Show data freshness and per-source error states more prominently.</li>
+    <li>Add historical context so users can compare snapshots instead of relying on one 24-hour view.</li>
+    <li>Expand automated checks for API errors, invalid mint addresses and RPC timeouts.</li>
+  </ul>
+
+  <h2>Try it and inspect the implementation</h2>
+  <p>Solana Signal Scout is public, read-only and open for inspection. The live app, source code and API routes are linked below.</p>
+  <div class="links">
+    <a class="primary" href="https://solana-signal-scout.vercel.app/">Launch Solana Signal Scout</a>
+    <a href="https://github.com/idzaer1234-crypto/solana-signal-scout">GitHub repository</a>
+    <a href="https://docs.coingecko.com/">CoinGecko API documentation</a>
+    <a href="https://solana.com/docs/rpc">Solana JSON-RPC documentation</a>
+  </div>
+
+  <div class="panel">
+    <p><strong>Credits and disclaimer</strong></p>
+    <p>Market data is provided by CoinGecko API. On-chain network and token-supply data are queried from Solana Mainnet JSON-RPC. Scout Score is an experimental sorting heuristic and is not investment advice. Solana Signal Scout is read-only and does not execute trades or move funds.</p>
+  </div>
+  <p class="small">© 2026 Phathaiwat Suthat · Solana Signal Scout</p>
+</article>
+</main>
+</body>
+</html>
