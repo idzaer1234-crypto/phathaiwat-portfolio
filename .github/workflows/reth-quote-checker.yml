@@ -23,7 +23,7 @@ jobs:
       - name: Run rETH calculation tests
         run: node --test projects/reth-quote-checker/calc.test.mjs
   onboarding-questionnaire-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
         python-version: ["3.9", "3.13"]
