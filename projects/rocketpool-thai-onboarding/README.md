@@ -9,8 +9,8 @@ This is community documentation, not an official Rocket Pool product, financial 
 - [English guide](GUIDE_EN.md)
 - [Readiness checklist](CHECKLIST.md)
 - [Official references](SOURCES.md)
-- [Round 43 grant draft](GRANT_CONCEPT.md)
-- [Offline questionnaire](validator_check.py)
+- [Archived Round 43 application (declined; historical only)](GRANT_CONCEPT.md)
+- [Offline learning questionnaire](validator_check.py)
 
 ## Use
 Read the guides and checklist without connecting a wallet, depositing funds, or sending transactions.
