@@ -51,3 +51,8 @@ A separate [Housebets sportsbook interface prototype](https://frabjous-chebakia-
 ## Rocket Pool Thai Beginner Pack
 
 Created an independent, AI-assisted Thai/English starter guide explaining rETH liquid staking versus node operation, operational risks, official documentation paths, and a no-transaction beginner checklist. The author has not operated a Rocket Pool node; this is community documentation, not official Rocket Pool material. [Project files](projects/rocketpool-thai-onboarding/README.md).
+
+
+## Rocket Pool rETH Quote Check
+
+A read-only calculator comparing the official on-chain rETH backing rate with a user-entered market quote after estimated fees. See [project and tests](projects/reth-quote-checker/README.md). The previous Round 43 onboarding grant draft is archived and not resubmitted unchanged.
