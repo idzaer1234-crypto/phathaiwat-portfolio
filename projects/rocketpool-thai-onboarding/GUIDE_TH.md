@@ -23,12 +23,12 @@ Rocket Pool เป็นโปรโตคอล Liquid Staking แบบกร�
 
 แนะนำให้อ่านเอกสารทางการตามลำดับนี้:
 1. [หน้าที่ของผู้ดูแล Node](https://docs.rocketpool.net/node-staking/responsibilities)
-2. [การสร้าง Minipool / Validator](https://docs.rocketpool.net/node-staking/create-validator)
+2. [การสร้าง Megapool Validator](https://docs.rocketpool.net/node-staking/megapools/create-megapool-validator)
 3. [การติดตั้ง Rocket Pool Node](https://docs.rocketpool.net/node-staking/docker)
 4. [การเลือก Ethereum Clients](https://docs.rocketpool.net/node-staking/eth-clients)
 5. [การสำรองข้อมูล Node](https://docs.rocketpool.net/node-staking/backups)
 
-อย่าใช้โพสต์เก่า ภาพหน้าจอเก่า หรือตัวเลขจากคู่มือบุคคลที่สามเป็นข้อสรุปสุดท้าย ให้ตรวจสอบจำนวน ETH/RPL ที่ต้องใช้ สเปกเครื่อง เวอร์ชันซอฟต์แวร์ ค่าเครือข่าย และค่าใช้จ่ายในการดูแลจากเอกสารทางการปัจจุบันโดยตรง
+**ข้อสำคัญ:** ผู้ดูแล Node รายใหม่ควรใช้ขั้นตอน Megapool ปัจจุบัน ไม่สามารถใช้ขั้นตอนสร้าง Minipool แบบเดิมเพื่อฝากเงินสร้างใหม่ได้ อย่าใช้โพสต์เก่า ภาพหน้าจอเก่า หรือตัวเลขจากคู่มือบุคคลที่สามเป็นข้อสรุปสุดท้าย ให้ตรวจสอบจำนวน ETH/RPL ที่ต้องใช้ สเปกเครื่อง เวอร์ชันซอฟต์แวร์ ค่าเครือข่าย และค่าใช้จ่ายในการดูแลจากเอกสารทางการปัจจุบันโดยตรง
 
 ## 4. ความเสี่ยงที่ควรเข้าใจ
 
