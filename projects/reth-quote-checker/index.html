@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare Rocket Pool's on-chain rETH backing rate with a user-entered market quote after estimated fees. Read-only; no wallet connection.">
+<title>rETH Quote Check — Rocket Pool</title>
+<style>
+:root{color-scheme:light;--ink:#17202a;--muted:#5b6572;--line:#d9e0e7;--panel:#f5f7fa;--accent:#1457a6;--good:#176b43;--bad:#a33b32}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 18px 56px}h1{font-size:2rem;line-height:1.15;margin:0 0 8px}h2{font-size:1.15rem;margin:26px 0 10px}.lead{color:var(--muted);margin:0 0 20px}.panel{border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}.status{background:var(--panel);padding:12px;border-radius:8px;color:var(--muted);overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;font-weight:650;margin-bottom:5px}.field input{width:100%;padding:11px;border:1px solid #aeb8c4;border-radius:7px;font:inherit}.help{font-size:.88rem;color:var(--muted);margin:5px 0 0}button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--panel);padding:13px;border-radius:8px;min-width:0}.metric span{display:block;color:var(--muted);font-size:.88rem}.metric strong{display:block;font-size:1.18rem;overflow-wrap:anywhere}.good{color:var(--good)}.bad{color:var(--bad)}.small{font-size:.9rem;color:var(--muted)}a{color:var(--accent)}code{overflow-wrap:anywhere}footer{border-top:1px solid var(--line);margin-top:24px;padding-top:14px;color:var(--muted);font-size:.9rem}
+@media(max-width:600px){.grid,.results{grid-template-columns:1fr}main{padding:22px 14px 40px}}
+</style>
+</head>
+<body><main>
+<h1>rETH Quote Check</h1>
+<p class="lead">Compare the protocol's on-chain ETH backing rate with a market quote you enter, including estimated trading fees. This is a calculator, not a recommendation.</p>
+<section class="panel">
+<h2>1. Protocol reference rate</h2>
+<div id="chainStatus" class="status" role="status">Not loaded yet. Read-only request to Ethereum mainnet…</div>
+<div class="actions"><button id="refresh" type="button">Refresh on-chain rate</button><span class="small">Reads getExchangeRate() from the official rETH contract. No wallet or transaction.</span></div>
+</section>
+<section class="panel">
+<h2>2. Enter the market quote</h2>
+<div class="grid">
+<div class="field"><label for="marketRate">Market quote (ETH per 1 rETH)</label><input id="marketRate" type="number" min="0.00000001" step="any" value="1.08"><p class="help">Enter the quote shown by the venue for the trade size you intend to compare.</p></div>
+<div class="field"><label for="amount">Amount (rETH)</label><input id="amount" type="number" min="0.00000001" step="any" value="2"></div>
+<div class="field"><label for="feeBps">Trading fee (basis points)</label><input id="feeBps" type="number" min="0" max="10000" step="any" value="30"><p class="help">30 bps = 0.30%. Enter 0 if already included in the quote.</p></div>
+<div class="field"><label for="fixedFee">Additional fixed fee (ETH)</label><input id="fixedFee" type="number" min="0" step="any" value="0.001"></div>
+</div>
+<div class="actions"><button id="calculate" type="button">Calculate comparison</button><span class="small">No trade is executed.</span></div>
+</section>
+<section class="panel" aria-live="polite">
+<h2>3. Comparison</h2>
+<div id="resultStatus" class="status">Load the protocol rate and enter a market quote to calculate.</div>
+<div class="results" style="margin-top:12px">
+<div class="metric"><span>Protocol reference value</span><strong id="protocolValue">—</strong></div>
+<div class="metric"><span>Market proceeds after estimated fees</span><strong id="marketNet">—</strong></div>
+<div class="metric"><span>Estimated difference</span><strong id="difference">—</strong></div>
+<div class="metric"><span>Net difference vs protocol value</span><strong id="differencePct">—</strong></div>
+<div class="metric"><span>Raw market spread (before fees)</span><strong id="rawSpread">—</strong></div>
+<div class="metric"><span>Estimated total fees</span><strong id="totalFees">—</strong></div>
+</div>
+<p class="help">Protocol reference value is an on-chain backing-rate calculation, not a guaranteed cash redemption quote. Market proceeds are only an estimate based on your entered quote and fees; price impact, slippage, gas, route availability and liquidity may change the actual result.</p>
+</section>
+<section class="panel">
+<h2>Worked example (illustrative only)</h2>
+<p>Assume a protocol reference rate of 1.10 ETH/rETH, a market quote of 1.08 ETH/rETH, 2 rETH, a 30 bps fee and a 0.001 ETH fixed fee:</p>
+<ul>
+<li>Protocol reference value: 2 × 1.10 = 2.20 ETH</li>
+<li>Market gross proceeds: 2 × 1.08 = 2.16 ETH</li>
+<li>Estimated proportional fee: 2.16 × 0.003 = 0.00648 ETH</li>
+<li>Estimated net market proceeds: 2.16 − 0.00648 − 0.001 = 2.15252 ETH</li>
+<li>Difference: 2.15252 − 2.20 = −0.04748 ETH (about −2.16%)</li>
+</ul>
+<p class="small">These values are test inputs, not current market data or a statement about the current rETH rate.</p>
+</section>
+<footer>
+<p><strong>Limitations:</strong> this tool does not execute trades, connect wallets, estimate a guaranteed redemption, or determine whether a route has enough liquidity. A positive comparison does not mean a trade is risk-free or executable.</p>
+<p>Data source: <a href="https://docs.rocketpool.net/en/protocol/contracts-integrations" target="_blank" rel="noreferrer">Rocket Pool official contract registry</a>. Mainnet rETH: <code>0xae78736Cd615f374D3085123A210448E74Fc6393</code>. Read-only RPC: <code>https://ethereum-rpc.publicnode.com</code>.</p>
+</footer>
+</main>
+<script type="module">
+import { compareRethQuote } from "./calc.mjs";
+const CONTRACT = "0xae78736Cd615f374D3085123A210448E74Fc6393";
+const RPC = "https://ethereum-rpc.publicnode.com";
+const SELECTOR = "0xe6aa216c";
+let protocolRate = null;
+const $ = (id) => document.getElementById(id);
+const fmt = (n, digits=8) => Number(n).toLocaleString(undefined,{maximumFractionDigits:digits});
+async function rpc(method, params) {
+  const response = await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+  if(!response.ok) throw new Error("RPC HTTP "+response.status);
+  const data = await response.json();
+  if(data.error) throw new Error(data.error.message || "RPC request failed");
+  return data.result;
+}
+async function refreshRate(){
+  $("refresh").disabled=true; $("chainStatus").textContent="Reading Ethereum mainnet…";
+  try {
+    const [raw, block] = await Promise.all([
+      rpc("eth_call",[{to:CONTRACT,data:SELECTOR},"latest"]),
+      rpc("eth_blockNumber",[])
+    ]);
+    if(typeof raw!=="string" || !/^0x[0-9a-fA-F]{64}$/.test(raw)) throw new Error("Unexpected contract response");
+    const wei = BigInt(raw);
+    protocolRate = Number(wei)/1e18;
+    if(!Number.isFinite(protocolRate) || protocolRate<=0) throw new Error("Invalid protocol rate");
+    $("chainStatus").textContent = "Ethereum mainnet • 1 rETH = "+fmt(protocolRate,12)+" ETH • block "+BigInt(block).toString()+" • read "+new Date().toLocaleString();
+    calculate();
+  } catch(error) {
+    protocolRate=null;
+    $("chainStatus").textContent="Could not load the on-chain rate: "+error.message+". Check connectivity and retry. No cached value is substituted.";
+    $("resultStatus").textContent="Comparison disabled until a fresh on-chain rate is loaded.";
+  } finally { $("refresh").disabled=false; }
+}
+function calculate(){
+  if(protocolRate===null){$("resultStatus").textContent="Load a fresh on-chain protocol rate first.";return;}
+  try{
+    const r=compareRethQuote({
+      protocolRate, marketRate:Number($("marketRate").value), rethAmount:Number($("amount").value),
+      feeBps:Number($("feeBps").value), fixedFeeEth:Number($("fixedFee").value)
+    });
+    $("protocolValue").textContent=fmt(r.protocolValueEth)+" ETH";
+    $("marketNet").textContent=fmt(r.marketNetEth)+" ETH";
+    $("difference").textContent=(r.differenceEth>=0?"+":"")+fmt(r.differenceEth)+" ETH";
+    $("differencePct").textContent=(r.differencePct>=0?"+":"")+fmt(r.differencePct,4)+"%";
+    $("rawSpread").textContent=(r.rawSpreadPct>=0?"+":"")+fmt(r.rawSpreadPct,4)+"%";
+    $("totalFees").textContent=fmt(r.totalFeeEth)+" ETH";
+    $("difference").className=r.differenceEth>=0?"good":"bad";
+    $("differencePct").className=r.differencePct>=0?"good":"bad";
+    $("resultStatus").textContent="Estimate calculated from the current loaded protocol rate and your manually entered market quote.";
+  }catch(error){$("resultStatus").textContent=error.message;}
+}
+$("refresh").addEventListener("click",refreshRate);
+$("calculate").addEventListener("click",calculate);
+refreshRate();
+</script>
+</body></html>
