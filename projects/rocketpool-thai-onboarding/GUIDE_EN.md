@@ -23,12 +23,12 @@ Rocket Pool is a decentralized liquid-staking protocol for Ethereum. It provides
 
 Read the current official material in this order:
 1. [A Node Operator's Responsibilities](https://docs.rocketpool.net/node-staking/responsibilities)
-2. [Creating a New Minipool / Validator](https://docs.rocketpool.net/node-staking/create-validator)
+2. [Create a Megapool Validator](https://docs.rocketpool.net/node-staking/megapools/create-megapool-validator)
 3. [Installing a Rocket Pool Node](https://docs.rocketpool.net/node-staking/docker)
 4. [Choosing Ethereum Clients](https://docs.rocketpool.net/node-staking/eth-clients)
 5. [Backing Up Your Node](https://docs.rocketpool.net/node-staking/backups)
 
-Do not rely on old forum posts, screenshots, or fixed figures copied into third-party guides. Confirm current collateral, RPL requirements, hardware, software versions, network fees and operating costs directly in official documentation.
+**Important:** new operators should follow the current Megapool workflow. The legacy minipool creation path is not available for new deposits. Do not rely on old forum posts, screenshots, or fixed figures copied into third-party guides. Confirm current collateral, RPL requirements, hardware, software versions, network fees and operating costs directly in official documentation.
 
 ## 4. Risks to understand
 
