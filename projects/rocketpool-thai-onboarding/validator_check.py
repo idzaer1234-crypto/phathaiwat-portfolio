@@ -1,4 +1,6 @@
 """A neutral learning questionnaire; it does not assess node eligibility."""
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import Callable
 
