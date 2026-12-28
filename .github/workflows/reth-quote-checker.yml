@@ -1,0 +1,22 @@
+name: rETH Quote Check tests
+on:
+  push:
+    paths:
+      - "projects/reth-quote-checker/**"
+      - ".github/workflows/reth-quote-checker.yml"
+  pull_request:
+    paths:
+      - "projects/reth-quote-checker/**"
+      - ".github/workflows/reth-quote-checker.yml"
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run calculation tests
+        run: node --test projects/reth-quote-checker/calc.test.mjs
