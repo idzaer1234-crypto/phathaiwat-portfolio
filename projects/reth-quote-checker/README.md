@@ -1,4 +1,7 @@
-# rETH Quote Check
+# rETH Quote Check — portfolio prototype, not a grant submission
+
+> **Grant status: withdrawn / not submitted.** A pre-submission review found direct overlap with a Round 44 rETH Exit Route Calculator proposal and existing Rocket Pool route-comparison functionality. See [the decision record](DECISION.md). Keep this as a learning/portfolio prototype only; do not represent it as a differentiated GMC funding proposal.
+
 
 A small, read-only comparison tool for people evaluating an rETH market quote. It reads Rocket Pool's on-chain rETH backing rate from Ethereum mainnet, then compares that reference value with a market quote entered by the user, after estimated fees.
 
