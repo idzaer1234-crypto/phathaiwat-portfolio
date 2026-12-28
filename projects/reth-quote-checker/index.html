@@ -75,6 +75,11 @@ async function rpc(method, params) {
   if(data.error) throw new Error(data.error.message || "RPC request failed");
   return data.result;
 }
+function clearResults(){
+  for(const id of ["protocolValue","marketNet","difference","differencePct","rawSpread","totalFees"]) $(id).textContent="—";
+  $("difference").className="";
+  $("differencePct").className="";
+}
 async function refreshRate(){
   $("refresh").disabled=true; $("chainStatus").textContent="Reading Ethereum mainnet…";
   try {
@@ -92,12 +97,13 @@ async function refreshRate(){
     calculate();
   } catch(error) {
     protocolRate=null;
+    clearResults();
     $("chainStatus").textContent="Could not load the on-chain rate: "+error.message+". Check connectivity and retry. No cached value is substituted.";
     $("resultStatus").textContent="Comparison disabled until a fresh on-chain rate is loaded.";
   } finally { $("refresh").disabled=false; }
 }
 function calculate(){
-  if(protocolRate===null){$("resultStatus").textContent="Load a fresh on-chain protocol rate first.";return;}
+  if(protocolRate===null){clearResults();$("resultStatus").textContent="Load a fresh on-chain protocol rate first.";return;}
   try{
     const r=compareRethQuote({
       protocolRate, marketRate:Number($("marketRate").value), rethAmount:Number($("amount").value),
@@ -112,7 +118,7 @@ function calculate(){
     $("difference").className=r.differenceEth>=0?"good":"bad";
     $("differencePct").className=r.differencePct>=0?"good":"bad";
     $("resultStatus").textContent="Estimate calculated from the current loaded protocol rate and your manually entered market quote.";
-  }catch(error){$("resultStatus").textContent=error.message;}
+  }catch(error){clearResults();$("resultStatus").textContent=error.message;}
 }
 $("refresh").addEventListener("click",refreshRate);
 $("calculate").addEventListener("click",calculate);
